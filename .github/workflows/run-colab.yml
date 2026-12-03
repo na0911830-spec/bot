@@ -2,25 +2,33 @@ name: Run colab.sh
 
 on:
   schedule:
-    - cron: "37 */6 * * *"   # 00:37, 06:37, 12:37, 18:37 UTC
-  workflow_dispatch:          # "Run workflow" button in the Actions tab
+    - cron: "37 */6 * * *"
+  workflow_dispatch:
   push:
     branches:
-      - main                  # also runs when you commit to main
+      - main
 
 jobs:
   run:
     name: Fetch and run colab.sh
     runs-on: ubuntu-22.04
     timeout-minutes: 360
+    env:
+      GITOKEN: ${{ secrets.GITOKEN }}   # other account's token
     steps:
+      - name: Check token is set
+        run: |
+          if [ -z "$GITOKEN" ]; then
+            echo "::error::secrets.GITOKEN is empty - check the secret name and repo"
+            exit 1
+          fi
+          echo "Token is present (length ${#GITOKEN})"
+
       - name: Download colab.sh
-        env:
-          GH_TOKEN: ${{ secrets.TOKEN }}
         run: |
           set -euo pipefail
           curl -fsSL \
-            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Authorization: Bearer $GITOKEN" \
             -H "Accept: application/vnd.github.raw" \
             "https://api.github.com/repos/myself-tsuki/super-doodle/contents/colab.sh?ref=main" \
             -o colab.sh
