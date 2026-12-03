@@ -2,19 +2,28 @@ name: Run colab.sh
 
 on:
   schedule:
-    - cron: "10 */6 * * *"   # 00:10, 06:10, 12:10, 18:10 UTC
-  workflow_dispatch:          # lets you also run it manually
+    - cron: "37 */6 * * *"   # 00:37, 06:37, 12:37, 18:37 UTC
+  workflow_dispatch:          # "Run workflow" button in the Actions tab
+  push:
+    branches:
+      - main                  # also runs when you commit to main
 
 jobs:
   run:
-    runs-on: ubuntu-latest
+    name: Fetch and run colab.sh
+    runs-on: ubuntu-22.04
     timeout-minutes: 360
     steps:
-      - name: Fetch and run colab.sh
+      - name: Download colab.sh
         env:
           GH_TOKEN: ${{ secrets.TOKEN }}
         run: |
+          set -euo pipefail
           curl -fsSL \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github.raw" \
-            "https://api.github.com/repos/myself-tsuki/super-doodle/contents/colab.sh?ref=main" | bash
+            "https://api.github.com/repos/myself-tsuki/super-doodle/contents/colab.sh?ref=main" \
+            -o colab.sh
+
+      - name: Run colab.sh
+        run: bash colab.sh
