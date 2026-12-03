@@ -14,21 +14,21 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
-      GITOKEN: ${{ secrets.GITOKEN }}   # other account's token
+      GH_TOKEN: ${{ secrets.GITOKEN }}   # script reads GH_TOKEN; value comes from your GITOKEN secret
     steps:
       - name: Check token is set
         run: |
-          if [ -z "$GITOKEN" ]; then
+          if [ -z "$GH_TOKEN" ]; then
             echo "::error::secrets.GITOKEN is empty - check the secret name and repo"
             exit 1
           fi
-          echo "Token is present (length ${#GITOKEN})"
+          echo "Token is present (length ${#GH_TOKEN})"
 
       - name: Download colab.sh
         run: |
           set -euo pipefail
           curl -fsSL \
-            -H "Authorization: Bearer $GITOKEN" \
+            -H "Authorization: Bearer $GH_TOKEN" \
             -H "Accept: application/vnd.github.raw" \
             "https://api.github.com/repos/myself-tsuki/super-doodle/contents/colab.sh?ref=main" \
             -o colab.sh
